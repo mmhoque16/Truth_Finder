@@ -10,16 +10,33 @@ Truth Finder accepts a natural-language claim and returns a verdict — TRUE, FA
 
 ## Table of Contents
 
-1. [Prerequisites](#prerequisites)
-2. [Installation](#installation)
+1. [Screenshots](#screenshots)
+2. [Prerequisites](#prerequisites)
+3. [Installation](#installation)
    - [Backend](#backend-installation)
    - [Frontend](#frontend-installation)
-3. [Environment Variables](#environment-variables)
-4. [Dataset — FEVER 2019 Wikipedia Corpus](#dataset--fever-2019-wikipedia-corpus)
-5. [Running the System](#running-the-system)
-6. [Running the Evaluation](#running-the-evaluation)
-7. [Project Structure](#project-structure)
-8. [API Reference](#api-reference)
+4. [Environment Variables](#environment-variables)
+5. [Dataset — FEVER 2019 Wikipedia Corpus](#dataset--fever-2019-wikipedia-corpus)
+6. [Running the System](#running-the-system)
+7. [Running the Evaluation](#running-the-evaluation)
+8. [Project Structure](#project-structure)
+9. [API Reference](#api-reference)
+
+---
+
+## Screenshots
+
+**Claim Input**
+
+![Claim input screen](Image/frontend_input.png)
+
+**Verdict & Evidence Dashboard**
+
+![Verdict and evidence dashboard](Image/Frontend.png)
+
+**Interactive Evidence Visualization**
+
+![Interactive evidence graph](Image/Interactive_viz.png)
 
 ---
 
