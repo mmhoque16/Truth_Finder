@@ -1,0 +1,112 @@
+%% ============================================================
+%%  Truth Finder: One-Page Project Summary
+%%  DIVA -- Spring 2026, Rutgers University
+%% ============================================================
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.7in, top=0.6in, bottom=0.6in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{fancyhdr}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\definecolor{accent}{HTML}{3E588F}
+\definecolor{verdgreen}{HTML}{2E7D32}
+\definecolor{verdred}{HTML}{C62828}
+\definecolor{verdorange}{HTML}{E65100}
+
+\titleformat{\section}{\normalsize\bfseries\color{accent}}{}{0em}{}[\titlerule]
+\titlespacing{\section}{0pt}{6pt}{3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Truth Finder -- Project Summary}}
+\fancyhead[R]{\small\textit{DIVA, Spring 2026}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{13pt}
+
+\hypersetup{colorlinks=true, urlcolor=accent, linkcolor=accent}
+
+\newcommand{\VTRUE}{\textcolor{verdgreen}{\textbf{TRUE}}}
+\newcommand{\VFALSE}{\textcolor{verdred}{\textbf{FALSE}}}
+\newcommand{\VUNCERTAIN}{\textcolor{verdorange}{\textbf{UNCERTAIN}}}
+\newcommand{\VNEI}{\textbf{NEI}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+%% ============================================================
+\begin{document}
+
+%% -- Title block ---------------------------------------------
+\begin{center}
+  {\large\bfseries\color{accent} Truth Finder: An Interactive Automated Fact-Checking System}\\[3pt]
+  {\small Md Mozammel Hoque \quad$\cdot$\quad Rutgers University
+   \quad$\cdot$\quad DIVA, Spring 2026 \quad$\cdot$\quad May 11, 2026}
+\end{center}
+\vspace{1pt}\hrule\vspace{6pt}
+
+%% -- System Overview -----------------------------------------
+\section{System Overview}
+
+\textit{Truth Finder} is a full-stack fact-checking application that accepts a natural-language claim
+and returns a verdict (\VTRUE, \VFALSE, \VUNCERTAIN, or \VNEI) with a calibrated confidence score
+and traceable evidence sources.
+The pipeline has six stages, deliberately avoiding black-box LLM oracles in favour of transparent,
+weighted aggregation.
+\textbf{Stage~1} classifies the claim into one of eight domains via keyword voting, detects
+structured relations (capitals, currencies, competition winners), and rewrites the query.
+\textbf{Stage~2} retrieves up to 15 live DuckDuckGo results and, on failure or structured claims,
+falls back to a local offline Wikipedia corpus (~5.4M articles, 109 JSONL shards, MinHash-LSH indexed).
+\textbf{Stage~3} enriches short web stubs with full article text via \code{trafilatura} (up to 3\,000 chars),
+ensuring the inference model reasons over substantive prose.
+\textbf{Stage~4} scores each source across five dimensions -- authority (static trust table + PageRank),
+relation match, relevance (TF-IDF + Jaccard), quality, and timeliness -- combined as
+$s_i = 0.35a + 0.25r + 0.20v + 0.10q + 0.10t$, then selects the top-8 after deduplication and
+one-per-domain diversity enforcement.
+\textbf{Stage~5} runs a four-tier evaluation cascade per source: structured rules, then
+\code{DeBERTa-v3-base-mnli-fever-anli} NLI with temporal anchoring, then heuristic negation
+detection (negspaCy), then an optional Mistral-7B LLM fallback.
+\textbf{Stage~6} aggregates weighted votes $w_i = s_i \times \mathrm{conf}_i / 100$, applies a
+corroboration boost ($\times$1.20 when $\geq$3 domains agree), downgrades contradicting evidence
+to \VUNCERTAIN, and computes Laplace-smoothed confidence
+$P = (W_{\mathrm{win}}+1)/(W_{\mathrm{total}}+2) \in [50\%, 97\%]$.
+The React~19/Vite~7 frontend renders a confidence gauge, force-directed evidence graph, per-source
+radar chart, domain breakdown, and an LLM deep-dive panel.
+On a 40-claim evaluation set the system achieved 50\% accuracy, macro F1~=~0.322, with binary-class
+F1 of 0.645 (\VTRUE) and 0.643 (\VFALSE), and well-calibrated confidence (81.8\% at the 80--89\% bucket).
+
+%% -- Workflow Diagram -----------------------------------------
+\section{End-to-End Pipeline}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Image/workflow_diagram.png}
+  \caption{\small Six-stage pipeline: claim prep $\to$ retrieval $\to$ enrichment $\to$
+    source scoring $\to$ evaluation cascade $\to$ verdict aggregation.}
+  \label{fig:workflow}
+\end{figure}
+
+%% -- References ----------------------------------------------
+\section{Key References}
+
+\begin{small}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+  \item Thorne et al., ``FEVER: a Large-scale Dataset for Fact Extraction and VERification,'' \textit{NAACL} 2018.
+  \item He et al., ``DeBERTa: Decoding-enhanced BERT with Disentangled Attention,'' \textit{ICLR} 2021.
+  \item Laurer et al., ``Less Annotating, More Classifying -- DeBERTa NLI,'' \textit{arXiv} 2022.
+  \item Baeza-Yates \& Ribeiro-Neto, \textit{Modern Information Retrieval}, 2nd ed., Addison-Wesley, 2011.
+  \item Page et al., ``The PageRank Citation Ranking,'' Stanford Tech. Report, 1999.
+\end{enumerate}
+\end{small}
+
+\end{document}

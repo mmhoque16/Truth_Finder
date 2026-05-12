@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+pydantic
+transformers
+torch
+ddgs
+openai
+spacy
+negspacy
+scikit-learn
+networkx
+datasketch
+python-dotenv
+trafilatura

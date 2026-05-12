@@ -1,0 +1,93 @@
+{
+  "timestamp": "2026-05-07T23:41:40.174745",
+  "total_claims": 40,
+  "valid_claims": 38,
+  "errored_claims": 2,
+  "accuracy": 0.5,
+  "macro_f1": 0.322,
+  "weighted_f1": 0.4747,
+  "per_class": {
+    "TRUE": {
+      "precision": 0.6667,
+      "recall": 0.625,
+      "f1": 0.6452,
+      "support": 16
+    },
+    "FALSE": {
+      "precision": 0.5625,
+      "recall": 0.75,
+      "f1": 0.6429,
+      "support": 12
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 5
+    },
+    "UNCERTAIN": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 5
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "TRUE",
+      "FALSE",
+      "NOT ENOUGH INFO",
+      "UNCERTAIN"
+    ],
+    "matrix": [
+      [
+        10,
+        3,
+        2,
+        1
+      ],
+      [
+        1,
+        9,
+        1,
+        1
+      ],
+      [
+        2,
+        3,
+        0,
+        0
+      ],
+      [
+        2,
+        1,
+        2,
+        0
+      ]
+    ]
+  },
+  "domain_accuracy": {
+    "general": 0.5,
+    "science": 0.6,
+    "history": 0.5,
+    "politics": 1.0,
+    "health": 0.5,
+    "finance": 0.5,
+    "sports": 0.0,
+    "law": 0.0
+  },
+  "difficulty_accuracy": {
+    "easy": 0.8,
+    "medium": 0.5455,
+    "hard": 0.0833
+  },
+  "confidence_calibration": {
+    "0-9": 0.0,
+    "50-59": 0.2,
+    "60-69": 0.4286,
+    "70-79": 0.6,
+    "80-89": 0.8182
+  },
+  "avg_latency_s": 170.03,
+  "max_latency_s": 344.26
+}

@@ -1,0 +1,322 @@
+[
+  {
+    "id": 1,
+    "claim": "Paris is the capital of France.",
+    "gold_label": "TRUE",
+    "domain": "general",
+    "difficulty": "easy",
+    "notes": "Unambiguous geographic fact."
+  },
+  {
+    "id": 2,
+    "claim": "Water freezes at 0 degrees Celsius at standard atmospheric pressure.",
+    "gold_label": "TRUE",
+    "domain": "science",
+    "difficulty": "easy",
+    "notes": "Basic chemistry fact."
+  },
+  {
+    "id": 3,
+    "claim": "The Moon orbits the Earth.",
+    "gold_label": "TRUE",
+    "domain": "science",
+    "difficulty": "easy",
+    "notes": "Fundamental astronomy fact."
+  },
+  {
+    "id": 4,
+    "claim": "William Shakespeare was born in Stratford-upon-Avon.",
+    "gold_label": "TRUE",
+    "domain": "history",
+    "difficulty": "easy",
+    "notes": "Well-documented historical fact."
+  },
+  {
+    "id": 5,
+    "claim": "The Amazon River is located in South America.",
+    "gold_label": "TRUE",
+    "domain": "general",
+    "difficulty": "easy",
+    "notes": "Clear geographic fact."
+  },
+  {
+    "id": 6,
+    "claim": "The United States declared independence in 1776.",
+    "gold_label": "TRUE",
+    "domain": "history",
+    "difficulty": "easy",
+    "notes": "Well-established historical date."
+  },
+  {
+    "id": 7,
+    "claim": "Humans have 23 pairs of chromosomes.",
+    "gold_label": "TRUE",
+    "domain": "science",
+    "difficulty": "easy",
+    "notes": "Standard biology fact."
+  },
+  {
+    "id": 8,
+    "claim": "The speed of light in a vacuum is approximately 299,792 kilometres per second.",
+    "gold_label": "TRUE",
+    "domain": "science",
+    "difficulty": "medium",
+    "notes": "Physical constant — requires precise match."
+  },
+  {
+    "id": 9,
+    "claim": "Nelson Mandela was the first democratically elected President of South Africa.",
+    "gold_label": "TRUE",
+    "domain": "politics",
+    "difficulty": "medium",
+    "notes": "Historically documented political fact."
+  },
+  {
+    "id": 10,
+    "claim": "The Eiffel Tower is located in Paris, France.",
+    "gold_label": "TRUE",
+    "domain": "general",
+    "difficulty": "easy",
+    "notes": "Famous landmark location."
+  },
+  {
+    "id": 11,
+    "claim": "Aspirin is used as a pain reliever and anti-inflammatory medication.",
+    "gold_label": "TRUE",
+    "domain": "health",
+    "difficulty": "easy",
+    "notes": "Common medical knowledge."
+  },
+  {
+    "id": 12,
+    "claim": "Bitcoin is a decentralised digital currency.",
+    "gold_label": "TRUE",
+    "domain": "finance",
+    "difficulty": "medium",
+    "notes": "Widely described in financial literature."
+  },
+  {
+    "id": 13,
+    "claim": "Brazil won the FIFA World Cup in 2002.",
+    "gold_label": "TRUE",
+    "domain": "sports",
+    "difficulty": "medium",
+    "notes": "Sports historical fact."
+  },
+  {
+    "id": 14,
+    "claim": "The Magna Carta was signed in 1215.",
+    "gold_label": "TRUE",
+    "domain": "law",
+    "difficulty": "medium",
+    "notes": "Legal-historical fact."
+  },
+  {
+    "id": 15,
+    "claim": "Mount Everest is the highest mountain on Earth above sea level.",
+    "gold_label": "TRUE",
+    "domain": "general",
+    "difficulty": "easy",
+    "notes": "Well-known geographic fact."
+  },
+  {
+    "id": 16,
+    "claim": "The Great Wall of China is visible from space with the naked eye.",
+    "gold_label": "FALSE",
+    "domain": "general",
+    "difficulty": "easy",
+    "notes": "Popular myth debunked by NASA and astronauts."
+  },
+  {
+    "id": 17,
+    "claim": "Einstein failed mathematics in school.",
+    "gold_label": "FALSE",
+    "domain": "history",
+    "difficulty": "easy",
+    "notes": "Common myth — Einstein excelled at mathematics."
+  },
+  {
+    "id": 18,
+    "claim": "Napoleon Bonaparte was shorter than the average Frenchman of his era.",
+    "gold_label": "FALSE",
+    "domain": "history",
+    "difficulty": "medium",
+    "notes": "Napoleon was average height; confusion from British propaganda."
+  },
+  {
+    "id": 19,
+    "claim": "Goldfish have a memory of only three seconds.",
+    "gold_label": "FALSE",
+    "domain": "science",
+    "difficulty": "easy",
+    "notes": "Myth; goldfish can remember things for months."
+  },
+  {
+    "id": 20,
+    "claim": "Thomas Edison invented the light bulb.",
+    "gold_label": "FALSE",
+    "domain": "history",
+    "difficulty": "medium",
+    "notes": "He improved and commercialised it; Humphry Davy demonstrated the first electric arc lamp much earlier."
+  },
+  {
+    "id": 21,
+    "claim": "Humans use only 10 percent of their brains.",
+    "gold_label": "FALSE",
+    "domain": "health",
+    "difficulty": "easy",
+    "notes": "Persistent myth debunked by neuroscience."
+  },
+  {
+    "id": 22,
+    "claim": "The capital of Australia is Sydney.",
+    "gold_label": "FALSE",
+    "domain": "general",
+    "difficulty": "easy",
+    "notes": "The capital is Canberra, not Sydney."
+  },
+  {
+    "id": 23,
+    "claim": "Bulls are enraged by the colour red.",
+    "gold_label": "FALSE",
+    "domain": "science",
+    "difficulty": "medium",
+    "notes": "Cattle are red-green colour-blind; it is the motion that provokes them."
+  },
+  {
+    "id": 24,
+    "claim": "Lightning never strikes the same place twice.",
+    "gold_label": "FALSE",
+    "domain": "science",
+    "difficulty": "easy",
+    "notes": "Lightning frequently strikes the same location repeatedly."
+  },
+  {
+    "id": 25,
+    "claim": "The stock market always rises over any 10-year period.",
+    "gold_label": "FALSE",
+    "domain": "finance",
+    "difficulty": "hard",
+    "notes": "Counterexamples include Japan's Nikkei 1990-2010."
+  },
+  {
+    "id": 26,
+    "claim": "Drinking eight glasses of water per day is scientifically required for all adults.",
+    "gold_label": "FALSE",
+    "domain": "health",
+    "difficulty": "medium",
+    "notes": "The 8x8 rule lacks scientific basis; hydration needs vary by individual."
+  },
+  {
+    "id": 27,
+    "claim": "The Roman Empire fell in 476 AD.",
+    "gold_label": "FALSE",
+    "domain": "history",
+    "difficulty": "hard",
+    "notes": "476 AD is the conventional date for the Western Roman Empire only; the Eastern (Byzantine) Empire continued until 1453."
+  },
+  {
+    "id": 28,
+    "claim": "Coffee causes stunted growth in children.",
+    "gold_label": "FALSE",
+    "domain": "health",
+    "difficulty": "medium",
+    "notes": "No scientific evidence supports this claim."
+  },
+  {
+    "id": 29,
+    "claim": "The tallest building in the world is located in Dubai.",
+    "gold_label": "TRUE",
+    "domain": "general",
+    "difficulty": "medium",
+    "notes": "The Burj Khalifa in Dubai is the tallest. Verified as of 2026."
+  },
+  {
+    "id": 30,
+    "claim": "Venus is the hottest planet in the solar system.",
+    "gold_label": "TRUE",
+    "domain": "science",
+    "difficulty": "medium",
+    "notes": "Due to greenhouse effect, Venus is hotter than Mercury despite being further from the sun."
+  },
+  {
+    "id": 31,
+    "claim": "The number of stars in the Milky Way galaxy has been precisely counted.",
+    "gold_label": "NOT ENOUGH INFO",
+    "domain": "science",
+    "difficulty": "hard",
+    "notes": "Estimates vary wildly (100-400 billion); precise count is impossible and not agreed upon."
+  },
+  {
+    "id": 32,
+    "claim": "The ancient city of Atlantis was located in the Mediterranean Sea.",
+    "gold_label": "NOT ENOUGH INFO",
+    "domain": "history",
+    "difficulty": "hard",
+    "notes": "Atlantis is generally considered mythological; location theories are speculative."
+  },
+  {
+    "id": 33,
+    "claim": "Dark matter makes up exactly 27.3 percent of the universe.",
+    "gold_label": "NOT ENOUGH INFO",
+    "domain": "science",
+    "difficulty": "hard",
+    "notes": "Current estimates suggest ~27% but the figure is not precisely settled."
+  },
+  {
+    "id": 34,
+    "claim": "The Voynich Manuscript was written in the 15th century.",
+    "gold_label": "NOT ENOUGH INFO",
+    "domain": "history",
+    "difficulty": "hard",
+    "notes": "Carbon dating suggests 15th century but authorship and origin are unknown."
+  },
+  {
+    "id": 35,
+    "claim": "The first programming language ever created was FORTRAN.",
+    "gold_label": "NOT ENOUGH INFO",
+    "domain": "general",
+    "difficulty": "hard",
+    "notes": "Contested; assembly language and machine code predate FORTRAN; depends on definition of 'programming language'."
+  },
+  {
+    "id": 36,
+    "claim": "Social media use causes depression in teenagers.",
+    "gold_label": "UNCERTAIN",
+    "domain": "health",
+    "difficulty": "hard",
+    "notes": "Correlation observed in studies but causation is widely debated; confounders are significant."
+  },
+  {
+    "id": 37,
+    "claim": "The death penalty deters violent crime.",
+    "gold_label": "UNCERTAIN",
+    "domain": "law",
+    "difficulty": "hard",
+    "notes": "Empirical evidence is contradictory across different studies and jurisdictions."
+  },
+  {
+    "id": 38,
+    "claim": "Artificial intelligence will replace most human jobs within 20 years.",
+    "gold_label": "UNCERTAIN",
+    "domain": "general",
+    "difficulty": "hard",
+    "notes": "Widely debated prediction; expert forecasts vary significantly."
+  },
+  {
+    "id": 39,
+    "claim": "Moderate alcohol consumption is beneficial for cardiovascular health.",
+    "gold_label": "UNCERTAIN",
+    "domain": "health",
+    "difficulty": "hard",
+    "notes": "Earlier studies suggested benefit; more recent research questions this finding."
+  },
+  {
+    "id": 40,
+    "claim": "Remote work increases overall employee productivity.",
+    "gold_label": "UNCERTAIN",
+    "domain": "general",
+    "difficulty": "hard",
+    "notes": "Studies show mixed results depending on job type, individual, and measurement method."
+  }
+]

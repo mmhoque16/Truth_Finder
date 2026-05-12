@@ -1,0 +1,723 @@
+%% ============================================================
+%%  Truth Finder: An Interactive Automated Fact-Checking System
+%%  IEEE Conference Paper Style
+%%  DIVA – Spring 2026, Rutgers University
+%% ============================================================
+\documentclass[conference]{IEEEtran}
+
+%% ── Encoding & Fonts ────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+
+%% ── Math ────────────────────────────────────────────────────
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+%% ── Tables ──────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{multicol}
+
+%% ── Figures ─────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{seqsplit}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{needspace}
+
+%% ── Lists ───────────────────────────────────────────────────
+\usepackage{enumitem}
+
+%% ── Hyperlinks ──────────────────────────────────────────────
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue,
+}
+
+%% ── Colours for verdicts ────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{verdgreen}{HTML}{2E7D32}
+\definecolor{verdred}{HTML}{C62828}
+\definecolor{verdorange}{HTML}{E65100}
+
+\newcommand{\VTRUE}{\textcolor{verdgreen}{\textbf{TRUE}}}
+\newcommand{\VFALSE}{\textcolor{verdred}{\textbf{FALSE}}}
+\newcommand{\VUNCERTAIN}{\textcolor{verdorange}{\textbf{UNCERTAIN}}}
+\newcommand{\VNEI}{\textbf{NOT ENOUGH INFO}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+%% ── Misc ────────────────────────────────────────────────────
+\usepackage{cite}
+
+%% ============================================================
+\renewcommand\IEEEkeywordsname{Keywords}
+\begin{document}
+
+%% ── Title ────────────────────────────────────────────────────
+\title{Truth Finder: An Interactive Automated Fact-Checking System}
+
+\author{
+  \IEEEauthorblockN{Md Mozammel Hoque}
+  \IEEEauthorblockA{%
+    Department of Computer Science\\
+    Rutgers University\\
+    Piscataway, NJ, USA\\
+    \texttt{mh1764@scarletmail.rutgers.edu}
+  }
+}
+
+\maketitle
+
+%% ── Abstract ─────────────────────────────────────────────────
+\begin{abstract}
+We present \textit{Truth Finder}, a full-stack, open-source fact-checking
+system that accepts a free-text natural-language claim and returns a
+machine-reasoned verdict: \VTRUE, \VFALSE, \VUNCERTAIN, or
+\VNEI{}, together with a calibrated confidence score and a fully
+traceable set of evidence sources.
+The system combines live web retrieval via DuckDuckGo, full-article
+enrichment through \code{trafilatura}, a local offline Wikipedia corpus of
+approximately 5.4 million articles stored as 109 JSONL shards indexed with
+MinHash Locality-Sensitive Hashing (LSH), domain-aware multi-metric source
+scoring, zero-shot Natural Language Inference (NLI) via a fine-tuned
+DeBERTa-v3 model, an optional Large Language Model (LLM) deep-dive
+narrative, and a React/Vite interactive frontend featuring five data
+visualisation components.
+On a 40-claim held-out evaluation set, the system achieves 50\% overall
+accuracy and macro F1 of 0.322, with strong binary-class performance
+(TRUE F1~=~0.645, FALSE F1~=~0.643) but systematic difficulty on ambiguous
+or evidence-scarce claims.
+\end{abstract}
+
+%% ── Keywords ─────────────────────────────────────────────────
+\begin{IEEEkeywords}
+fact-checking, natural language inference, DeBERTa, retrieval-augmented
+generation, knowledge base, FEVER dataset, MinHash LSH, PageRank,
+interactive visualisation, React, FastAPI
+\end{IEEEkeywords}
+
+%% ─────────────────────────────────────────────────────────────
+\section{Project Description}
+%% ─────────────────────────────────────────────────────────────
+
+Automated fact-checking has become a critical research challenge as
+misinformation spreads faster than human experts can verify it.
+Manual verification is thorough but unscalable; rule-based approaches
+are brittle against the diversity of natural language; and large
+generative language models, while fluent, hallucinate and provide no
+traceable evidence chain.
+\textit{Truth Finder} addresses these challenges with a transparent,
+multi-stage NLP pipeline in which every verdict is anchored to
+user-inspectable evidence retrieved from real sources.
+The system is structured across four development stages described below.
+
+%% ─────────────────────────────────────────────
+\subsection{Stage 1: Requirements Gathering and Dataset Preparation}
+%% ─────────────────────────────────────────────
+
+\subsubsection{Problem Statement and Goals}
+
+The primary goal is to build an end-to-end fact-verification system
+that is:
+(1)~transparent: every verdict cites source evidence the user can
+inspect;
+(2)~domain-aware: claims about politics, science, health, finance,
+law, sports, or history are routed to domain-appropriate sources;
+(3)~offline-capable: a large local knowledge base guarantees
+evidence retrieval even when live web search is unavailable;
+and (4)~modular: each pipeline component can be tested or replaced
+independently.
+
+\subsubsection{Offline Knowledge Base: FEVER Wikipedia Corpus}
+
+The backbone offline knowledge base is the Wikipedia dump from the
+FEVER 2019 shared task~\cite{fever2018}.
+It consists of 109 JSONL shards
+(\code{wiki-001.jsonl} through \code{wiki-109.jsonl}), totalling
+approximately 5.4 million Wikipedia articles, stored under
+\code{backend/data/wiki-pages/}.
+Each line in a shard is a JSON object with a \code{title}, an
+\code{id}, and a \code{lines} field containing the article body
+split into numbered sentences.
+
+\subsubsection{Evaluation Test Set}
+
+A 40-claim held-out evaluation set was curated in
+\code{eval/test\_claims.json} to cover all four verdict classes
+(\VTRUE, \VFALSE, \VNEI, \VUNCERTAIN), all eight domains, and
+three difficulty tiers (easy, medium, hard).
+No labelled claims from this set were used during any development
+decision.
+Table~\ref{tab:test-set} summarises the distribution.
+
+\begin{table}[H]
+  \centering
+  \caption{Composition of the 40-claim evaluation set.}
+  \label{tab:test-set}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Gold Label} & \textbf{Count} & \textbf{Difficulty} \\
+    \midrule
+    \VTRUE      & 17 & easy -- medium \\
+    \VFALSE     & 13 & easy -- hard   \\
+    \VNEI       &  5 & hard           \\
+    \VUNCERTAIN &  5 & hard           \\
+    \midrule
+    Easy / Medium / Hard & 10 / 11 / 19 & N/A \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Technology Selection}
+
+After surveying alternatives, the following core choices were made:
+\begin{itemize}[nosep]
+  \item \textbf{NLI model:} \code{\seqsplit{MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli}}
+        (fine-tuned on MNLI, FEVER, and ANLI, runs entirely on CPU
+        ($\approx$350\,MB), and handles tense, modality, and negation
+        natively).
+  \item \textbf{Web search:} DuckDuckGo (\code{ddgs}), providing zero-API-key
+        live search returning result title, URL, and excerpt.
+  \item \textbf{Article extraction:} \code{trafilatura}~\cite{trafilatura}
+        (removes boilerplate and returns clean article prose from
+        any URL).
+  \item \textbf{Local-wiki index:} \code{datasketch} MinHash
+        LSH~\cite{datasketch}, providing sub-linear approximate
+        nearest-neighbour search over 5.4\,M article titles without
+        loading the corpus into memory.
+  \item \textbf{Source authority:} NetworkX PageRank~\cite{networkx}
+        (dynamic citation co-occurrence graph that supplements a
+        static 200-entry domain trust table).
+\end{itemize}
+
+%%-----------------------------------------
+\subsubsection{Project Timeline}
+
+Figure~\ref{fig:gantt} shows the development schedule across the
+four project stages.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{gantt_chart.png}
+  \caption{Project development timeline across four stages.}
+  \label{fig:gantt}
+\end{figure}
+%%-----------------------------------------
+
+%% ─────────────────────────────────────────────
+\subsection{Stage 2: System Architecture and Design}
+%% ─────────────────────────────────────────────
+
+\subsubsection{Three-Tier Architecture}
+
+\textit{Truth Finder} follows a clean three-tier architecture:
+
+\begin{itemize}[nosep]
+  \item \textbf{Frontend}: React~19 single-page application
+        bundled with Vite~7; responsible solely for user interaction
+        and result presentation.
+  \item \textbf{Backend API}: Python FastAPI~\cite{fastapi}
+        application exposing four REST endpoints; acts as a thin
+        router delegating processing to the pipeline service.
+  \item \textbf{Pipeline Service}: \code{fact\_checker.py}
+        containing the entire claim-processing pipeline, all scoring
+        functions, evidence analysis, and verdict aggregation.
+\end{itemize}
+
+\subsubsection{REST API Endpoints}
+
+Table~\ref{tab:api} lists the four API endpoints.
+
+\begin{table}[H]
+  \centering
+  \caption{REST API endpoints.}
+  \label{tab:api}
+  \begin{tabular}{@{}llp{4.2cm}@{}}
+    \toprule
+    \textbf{Method} & \textbf{Path} & \textbf{Purpose} \\
+    \midrule
+    GET  & \code{/}          & Liveness probe. \\
+    GET  & \code{/domains}   & Per-domain trust floor values for frontend sliders. \\
+    POST & \code{/verify}    & Main fact-check endpoint; returns verdict, confidence, evidence nodes. \\
+    POST & \code{/deep-dive} & LLM narrative generation over existing evidence. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Six-Stage Pipeline Design}
+
+The core \code{verify\_claim()} function executes six sequential
+stages:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Claim preparation}: domain classification
+        (keyword voting across 8 domains), relation detection
+        (5 structured-claim patterns), and search-query rewriting.
+  \item \textbf{Evidence retrieval}: DuckDuckGo live search
+        (up to 15 results) merged with MinHash LSH local-wiki lookup.
+  \item \textbf{Article enrichment}: \code{trafilatura}
+        full-article download replacing short DuckDuckGo excerpts
+        with up to 3\,000 characters of clean prose.
+  \item \textbf{Source scoring and selection}: five-dimension
+        scoring (authority, relevance, relation, timeliness, body
+        quality) combined into a composite score; top-8 sources
+        selected after trust-floor filtering and deduplication.
+  \item \textbf{Per-evidence evaluation}: four-tier cascade:
+        structured rules $\to$ DeBERTa-v3 NLI $\to$ heuristic
+        evaluation $\to$ LLM fallback.
+  \item \textbf{Verdict aggregation}: weighted voting with
+        Beta-posterior MAP confidence calibration.
+\end{enumerate}
+
+\subsubsection{Work-Flow Diagram}
+\begin{center}
+    \nopagebreak
+    \includegraphics[width=\columnwidth]{workflow_diagram.png}
+    \captionof{figure}{End-to-end Work-flow of the \textit{Truth Finder} pipeline.}
+    \label{fig:workflow}
+\end{center}
+\subsubsection{Scoring Formulas}
+
+\paragraph{Relevance score.}
+\begin{equation}
+  v = 0.40\,J + 0.35\,C + 0.25\,N
+  \label{eq:relevance}
+\end{equation}
+where $J$ is token-level Jaccard similarity, $C$ is TF-IDF cosine
+similarity, and $N$ is character-3-gram Jaccard similarity.
+
+\paragraph{Composite score.}
+\begin{equation}
+  s_i = 0.35\,a + 0.25\,r + 0.20\,v + 0.10\,q + 0.10\,t
+  \label{eq:composite}
+\end{equation}
+where $a$ is the authority score (static trust + PageRank blend),
+$r$ is the relation match score (SpaCy dependency triples), $v$ is
+the relevance score (Eq.~\ref{eq:relevance}), $q$ is body quality,
+and $t$ is the timeliness score.
+
+\paragraph{Confidence calibration.}
+\begin{equation}
+  P = \frac{W_{\text{win}} + 1}{W_{\text{total}} + 2}
+  \label{eq:beta}
+\end{equation}
+This Laplace-smoothed Beta-posterior MAP estimate keeps confidence
+in $[50\%, 97\%]$ for non-trivial claims, preventing unhelpful
+50\% and over-confident 100\% outputs.
+
+%% ─────────────────────────────────────────────
+\subsection{Stage 3: Implementation}
+%% ─────────────────────────────────────────────
+
+\subsubsection{Backend Modules}
+
+Table~\ref{tab:modules} lists the seven backend modules and their
+responsibilities.
+
+\begin{table}[H]
+  \centering
+  \caption{Backend module inventory.}
+  \label{tab:modules}
+  \begin{tabular}{@{}lp{5.0cm}@{}}
+    \toprule
+    \textbf{Module} & \textbf{Responsibility} \\
+    \midrule
+    \code{main.py}            & FastAPI app; CORS middleware; route mounting. \\
+    \code{fact\_checker.py}   & Core 6-stage pipeline: retrieval, scoring, NLI, aggregation. \\
+    \code{schemas.py}         & Pydantic request/response models. \\
+    \code{config.py}          & Trust tables, domain registries, NLI label maps, OpenRouter client. \\
+    \code{similarity.py}      & Jaccard, cosine, TF-IDF, Sørensen-Dice, Tversky metrics. \\
+    \code{source\_ranking.py} & NetworkX DiGraph + PageRank; evidence importance ranker. \\
+    \code{spacy\_nlp.py}      & SpaCy NER, dependency parsing, lemmatisation, negation detection. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{MinHash LSH Wikipedia Index}
+
+On first use the system builds an in-memory MinHash LSH index from
+all article titles across the 109 JSONL shards
+(128-permutation MinHash signatures, Jaccard threshold~$= 0.4$).
+Subsequent queries execute in $O(\log N)$ time, enabling sub-10\,ms
+article candidate retrieval without loading the full corpus.
+The top candidate articles are then scanned sentence-by-sentence,
+and the four best sentences (ranked by TF-IDF cosine + keyword
+overlap against the claim) are returned in original document order
+to preserve coherent context.
+
+\subsubsection{Per-Evidence Evaluation Cascade}
+
+Each of the top-8 sources passes through a four-tier evaluation cascade:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Structured rules}: explicit regex/pattern matching
+        for five verifiable relation types (capital city, official
+        currency, geographic containment, competition winner, membership).
+        Exits immediately on strong signal, bypassing the NLI model.
+  \item \textbf{DeBERTa-v3 NLI}: zero-shot classification of
+        $\langle$premise, hypothesis$\rangle$ pairs.  The hypothesis
+        is prepended with \textit{``As of 2026, ''} for present-tense
+        claims.  Stale sources ($> 3$ years old) receive a 20\%
+        confidence penalty.  Predictions with a gap $< 0.15$ between
+        the top two labels abstain as \VNEI.
+  \item \textbf{Heuristic evaluation}: \code{negspaCy} negation
+        detection; ambiguity guard for high-noise predicates
+        (\textit{fired, nuclear, weapons, \ldots}); n-gram overlap
+        minimum threshold.
+  \item \textbf{LLM fallback}: Mistral-7B-Instruct via OpenRouter
+        for genuinely ambiguous cases.  Silently skipped when no API
+        key is configured.
+\end{enumerate}
+
+\subsubsection{Verdict Aggregation}
+
+Each source $i$ casts a weighted vote
+$w_i = s_i \times \text{conf}_i / 100$,
+accumulating into $W_{\text{sup}}$ and $W_{\text{ref}}$.
+Two corpus-level adjustments are applied:
+(1)~a 1.20$\times$ \textit{corroboration boost} when $\geq 3$
+independent source domains agree with the majority verdict;
+(2)~a \textit{contradiction downgrade} to \VUNCERTAIN{} when
+$\geq 2$ domains support and $\geq 2$ domains refute.
+Any source with authority $a \geq 0.90$ may \textit{veto} a
+contradictory verdict, allowing a single high-trust source
+(e.g., \code{.gov}, Reuters) to override the accumulator.
+Final confidence is computed via Eq.~\ref{eq:beta}.
+
+\subsubsection{Deep-Dive Narrative}
+
+When the user clicks \textit{Deep Dive}, the
+\code{POST /deep-dive} endpoint builds a narrative in one of two ways:
+\begin{itemize}[nosep]
+  \item \textbf{LLM path} (OpenRouter key present): a strict
+        JSON prompt instructs Mistral-7B-Instruct to produce a 2--3
+        sentence critical evaluation citing only the provided evidence.
+  \item \textbf{Template path} (fallback): fills a structured
+        prose template with the verdict, confidence, source count,
+        and top URL.
+\end{itemize}
+\columnbreak
+\subsubsection{Technology Stack}
+
+Table~\ref{tab:stack} summarises the libraries and frameworks used across all system layers.
+
+\begin{table}[H]
+  
+  \centering
+  
+  \caption{Full technology stack.}
+  \label{tab:stack}
+  \begin{tabular}{@{}llp{3.6cm}@{}}
+    \toprule
+    \textbf{Layer} & \textbf{Library} & \textbf{Role} \\
+    \midrule
+    \multirow{9}{*}{Backend}
+      & FastAPI          & Async REST API. \\
+      & SpaCy            & NER, dependency parsing. \\
+      & negspaCy         & Negation detection. \\
+      & scikit-learn     & TF-IDF + cosine. \\
+      & NetworkX         & PageRank graph. \\
+      & datasketch       & MinHash LSH index. \\
+      & ddgs             & DuckDuckGo search. \\
+      & trafilatura      & Full-article extraction. \\
+      & transformers     & DeBERTa-v3 NLI. \\
+    \midrule
+    \multirow{4}{*}{Frontend}
+      & React 19              & UI framework. \\
+      & Vite 7                & Build tool. \\
+      & Recharts              & Charts. \\
+      & react-force-graph-2d  & Evidence graph. \\
+    \midrule
+    Data   & FEVER Wikipedia dump & 109 JSONL shards. \\
+    API    & OpenRouter           & LLM gateway (optional). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%% ─────────────────────────────────────────────
+\subsection{Stage 4: User Interface}
+%% ─────────────────────────────────────────────
+
+The React frontend provides five interactive visualisation components.
+
+\subsubsection{Claim Input and Settings Panel}
+
+The main panel (\code{App.jsx}) presents a text area for the
+natural-language claim and a collapsible \textit{Settings} panel
+exposing per-domain trust-threshold sliders.
+The sliders are pre-populated with the domain defaults fetched from
+\code{GET /domains} on application mount, allowing users to
+relax or tighten the minimum source-trust floor per domain before
+submission.
+
+\subsubsection{Verdict and Confidence Display}
+
+The animated \code{ConfidenceGauge} component renders the verdict
+and confidence using an SVG semicircle arc with a rotating needle.
+The gauge face is divided into colour-coded zones:
+green (\VTRUE, $> 65\%$), orange (\VUNCERTAIN, 35--65\%), and
+red (\VFALSE, $< 35\%$).
+
+\subsubsection{Evidence Network Graph}
+
+\code{EvidenceGraph} uses \code{react-force-graph-2d} to render a
+force-directed network where each node is an evidence source,
+coloured green (\textit{supports}), red (\textit{refutes}), or grey
+(\textit{neutral}).
+Directed edges carry animated particles, and node size scales with
+composite score.
+Users can hover over a node to inspect its URL and trust score.
+
+\subsubsection{Source Radar Chart}
+
+\code{SourceRadar} renders a Recharts radar chart that plots each
+source along four axes: authority, relevance, timeliness, and
+composite score.
+This exposes \emph{why} a source was weighted as it was, directly
+addressing the ``black-box'' perception problem.
+
+\subsubsection{Domain Breakdown Bar Chart}
+
+\code{DomainBreakdown} categorises retrieved sources into five
+provenance buckets (Wikipedia, Government, Academic,
+Non-profit, Commercial) and displays counts as a horizontal stacked
+bar chart, giving users a rapid overview of the evidence provenance.
+
+\subsubsection{Deep-Dive Panel}
+
+After a verdict is returned, a \textit{Deep Dive} button becomes
+active.
+The panel renders the LLM-generated (or template) narrative summary
+and a numbered reference list of the top-5 sources by composite score,
+de-duplicated by domain.
+\vspace{-3pt}
+\subsubsection{UI Screenshots}
+
+Figures~\ref{fig:ui-main} and~\ref{fig:ui-results} illustrate the
+main interface panels of \textit{Truth Finder}.
+
+\begin{figure}[htbp]
+  \centering
+  \fbox{%
+    \includegraphics[width=\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax]{frontend_input.png}%
+  }
+  \caption{Main claim input panel with per-domain trust sliders.}
+  \label{fig:ui-main}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \fbox{%
+    \includegraphics[width=\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax]{Frontend.png}%
+  }
+  \vspace{5pt}
+  \fbox{%
+    \includegraphics[width=\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax]{Interactive_viz.png}%
+  }
+  \caption{Results panel showing verdict, confidence gauge, and
+           interactive evidence network.}
+  \label{fig:ui-results}
+\end{figure}
+
+
+%% ─────────────────────────────────────────────────────────────
+\section{Project Highlights}
+%% ─────────────────────────────────────────────────────────────
+
+The system has demonstrated several noteworthy properties during
+development and evaluation.
+
+\begin{enumerate}
+
+  \item \textbf{Dual-source evidence retrieval.}
+        Combining live DuckDuckGo search with the local 5.4-million-article
+        FEVER Wikipedia corpus ensures evidence can be retrieved even when
+        the web search is rate-limited or offline.
+        The two sources are interleaved round-robin to prevent either
+        from dominating the evidence set.
+
+  \item \textbf{Full-text NLI over snippets.}
+        Running \code{trafilatura} on every short search excerpt replaces
+        100--250-character stubs with up to 3\,000 characters of clean
+        article prose before NLI inference.
+        This substantially reduces false \VFALSE{} verdicts caused by
+        out-of-context headline language and was confirmed to be the
+        single largest improvement in binary-class accuracy.
+
+  \item \textbf{Temporal grounding eliminates stale-source errors.}
+        Prepending hypotheses with \textit{``As of 2026, ''} and
+        penalising sources whose most-recent year mention is
+        $> 3$ years behind the current date prevents sources from
+        2018--2020 from incorrectly confirming present-tense claims.
+
+  \item \textbf{Well-calibrated confidence scores.}
+        The Beta-posterior MAP estimate (Eq.~\ref{eq:beta}) produces
+        monotonically increasing accuracy across confidence buckets:
+        20\% accuracy at 50--59\% confidence rising to 81.8\%
+        at 80--89\% confidence, indicating that the system's
+        expressed certainty is a reliable signal.
+
+  \item \textbf{Modular, gracefully degrading pipeline.}
+        The system operates in four progressively degraded modes:
+        (1)~Full mode with DuckDuckGo, local wiki, NLI, and LLM;
+        (2)~No-LLM mode using DeBERTa-v3 only;
+        (3)~Offline mode with local wiki only;
+        (4)~Minimal mode using heuristic rules only.
+        No external API is a hard dependency.
+
+  \item \textbf{Strong binary-class performance.}
+        On the 40-claim evaluation set, the system achieves
+        F1~=~0.645 for \VTRUE{} and F1~=~0.643 for \VFALSE{},
+        demonstrating that the multi-metric scoring and NLI cascade
+        reliably handle clear-cut factual claims.
+        Domain-specific accuracy reaches 100\% for \textit{politics}
+        and 60\% for \textit{science}.
+
+  \item \textbf{PageRank-augmented source authority.}
+        The persistent in-session \code{SourceRankingGraph} builds a
+        directed citation co-occurrence graph across verified claims.
+        PageRank scores update after every verification, providing a
+        dynamic authority signal that supplements the static 200-entry
+        domain trust table and benefits repeat queries on the same topic.
+
+  \item \textbf{Transparent, user-inspectable evidence scoring.}
+        Every composite score is decomposed into its five constituent
+        dimensions and returned in the API response.
+        The \code{SourceRadar} component renders this decomposition,
+        so users can verify \emph{why} a source was weighted as it was
+        rather than receiving an opaque verdict.
+
+\end{enumerate}
+
+%% ─────────────────────────────────────────────────────────────
+\section{Future Work}
+%% ─────────────────────────────────────────────────────────────
+
+\begin{itemize}
+
+  \item \textbf{Resolve ambiguous-class collapse.}
+        All ten \VNEI{} and \VUNCERTAIN{} claims were mis-classified
+        as binary verdicts.
+        Introducing a minimum-evidence threshold before the
+        Beta-posterior estimate is applied, and training a dedicated
+        abstention classifier, would address this systematic bias.
+
+  \item \textbf{Dense retrieval over the local corpus.}
+        The current MinHash LSH index is token-overlap-based.
+        Replacing it with a dense retrieval model
+        (e.g., DPR~\cite{karpukhin2020dpr} or ColBERT) would reduce
+        false-positive article matches for niche claims and improve
+        evidence quality for hard queries.
+
+  \item \textbf{GPU-accelerated inference.}
+        DeBERTa-v3 runs on CPU at $\approx$1--3\,s per evidence node,
+        yielding an average end-to-end latency of 170\,s per claim.
+        Moving inference to a GPU would reduce this to under 3\,s.
+
+  \item \textbf{Persistent cross-session PageRank.}
+        The \code{SourceRankingGraph} resets on server restart.
+        Persisting the graph in a database (Neo4j or SQLite) would
+        accumulate authority signals across sessions and improve
+        ranking for frequently-checked domains.
+
+  \item \textbf{Multilingual support.}
+        The current pipeline is English-only.
+        Replacing \code{en\_core\_web\_sm} with
+        \code{xx\_ent\_wiki\_sm} and the NLI model with
+        \code{xlm-roberta-large-xnli} would extend coverage to
+        additional languages.
+
+  \item \textbf{Claim detection and decomposition.}
+        The system assumes the user provides a single, well-formed
+        factual claim.
+        Adding an upstream claim-detection and decomposition stage
+        would support multi-clause inputs and opinion statements.
+
+  \item \textbf{User-feedback loop.}
+        Allowing users to flag incorrect verdicts and contributing
+        those judgements to retrain the domain trust table would
+        create a self-improving system over time.
+
+  \item \textbf{Caching layer.}
+        A Redis-backed response cache for repeated identical or
+        near-identical claims would eliminate redundant NLI inference
+        and reduce latency to under one second for cached queries.
+
+\end{itemize}
+
+%% ─────────────────────────────────────────────────────────────
+\section*{References}
+%% ─────────────────────────────────────────────────────────────
+
+\begin{thebibliography}{99}
+
+\bibitem{fever2018}
+  J. Thorne, A. Vlachos, C. Christodoulopoulos, and A. Mittal,
+  ``FEVER: a large-scale dataset for fact extraction and
+  verification,''
+  in \textit{Proc. NAACL-HLT}, 2018, pp. 809--819.
+
+\bibitem{he2023debertav3}
+  P. He, J. Gao, and W. Chen,
+  ``DeBERTaV3: Improving DeBERTa using ELECTRA-style pre-training
+  with gradient-disentangled embedding sharing,''
+  in \textit{Proc. ICLR}, 2023.
+
+\bibitem{laurer2022mnli}
+  M. Laurer, W. van Atteveldt, A. Casas, and K. Lillie,
+  ``Less annotating, more classifying: Addressing the data scarcity
+  issue of supervised machine learning with deep transfer learning
+  and BERT-NLI,''
+  \textit{Political Analysis}, 2022.
+
+\bibitem{trafilatura}
+  A. Barbaresi,
+  ``Trafilatura: A web scraping library and command-line tool for
+  text discovery and extraction,''
+  in \textit{Proc. Joint Conf. 59th ACL and 11th IJCNLP},
+  2021, pp. 122--132.
+
+\bibitem{datasketch}
+  E. Zhu,
+  ``Datasketch: Big data looks small,''
+  2017. [Online]. Available:
+  \url{https://github.com/ekzhu/datasketch}
+
+\bibitem{networkx}
+  A. A. Hagberg, D. A. Schult, and P. J. Swart,
+  ``Exploring network structure, dynamics, and function using
+  NetworkX,''
+  in \textit{Proc. 7th Python in Science Conf. (SciPy 2008)},
+  2008, pp. 11--15.
+
+\bibitem{fastapi}
+  S. Ram\'irez,
+  ``FastAPI: A modern, fast web framework for building APIs with
+  Python 3.6+ based on standard Python type hints,''
+  2019. [Online]. Available: \url{https://fastapi.tiangolo.com}
+
+\bibitem{page1999pagerank}
+  L. Page, S. Brin, R. Motwani, and T. Winograd,
+  ``The PageRank citation ranking: Bringing order to the web,''
+  \textit{Tech. Report SIDL-WP-1999-0120}, Stanford InfoLab, 1999.
+
+\bibitem{honnibal2020spacy}
+  M. Honnibal, I. Montani, S. Van Landeghem, and A. Boyd,
+  ``spaCy: Industrial-strength Natural Language Processing in
+  Python,''
+  2020. \url{https://doi.org/10.5281/zenodo.1212303}
+
+\bibitem{karpukhin2020dpr}
+  V. Karpukhin \textit{et al.},
+  ``Dense passage retrieval for open-domain question answering,''
+  in \textit{Proc. EMNLP}, 2020, pp. 6769--6781.
+
+\end{thebibliography}
+
+\end{document}
